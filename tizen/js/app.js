@@ -9,7 +9,7 @@
 
   // ================================================================ configuração
 
-  const VERSION = '1.5.1';
+  const VERSION = '1.6';
   const IPTV = 'https://iptv-org.github.io/iptv/';
   const IPTV_API = 'https://iptv-org.github.io/api/';
   const RB_BOOT = 'https://all.api.radio-browser.info/json/servers';
@@ -633,7 +633,13 @@
     const frame = el('iframe');
     frame.setAttribute('allow', 'autoplay; encrypted-media');
     frame.setAttribute('tabindex', '-1');
-    root.appendChild(frame);
+    // a moldura: uma TV de tubo, com a tela, o alto-falante e os botões
+    const part = (parent, cls) => parent.appendChild(el('div', cls));
+    part(root, 'foot l'); part(root, 'foot r');
+    const crt = part(root, 'crt');
+    part(part(crt, 'bezel'), 'glass').appendChild(frame);
+    const side = part(crt, 'side');
+    ['grille', 'knob a', 'knob b', 'led'].forEach((c) => part(side, c));
     let guard = null;
     // se a página tomar o foco, as teclas deixam de chegar ao app
     function keepFocus() { if (document.activeElement === frame) { frame.blur(); window.focus(); } }
