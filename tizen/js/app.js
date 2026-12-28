@@ -9,7 +9,7 @@
 
   // ================================================================ configuração
 
-  const VERSION = '1.5.1';
+  const VERSION = '1.6.1';
   const IPTV = 'https://iptv-org.github.io/iptv/';
   const IPTV_API = 'https://iptv-org.github.io/api/';
   const RB_BOOT = 'https://all.api.radio-browser.info/json/servers';
@@ -43,7 +43,8 @@
   // Clipes do MTV Rewind (projeto de fã, vídeos do YouTube): o app só abre o site, já no canal
   const MTV = 'https://wantmymtv.org/player.html?tv=1&channel=';
   const MTV_CHANNELS = [
-    ['70s', 'Anos 70'], ['80s', 'Anos 80'], ['90s', 'Anos 90'], ['mtvbrasil', 'MTV Brasil'], ['all', 'Shuffle All'],
+    ['70s', 'Anos 70'], ['80s', 'Anos 80'], ['90s', 'Anos 90'], ['mtvbrasil', 'MTV Brasil'],
+    ['mtvuk', 'MTV UK'], ['rage', 'Rage (Austrália)'], ['all', 'Shuffle All'],
   ];
   const RADIO_GENRES = [
     ['mpb', 'MPB'], ['samba', 'Samba'], ['bossa nova', 'Bossa nova'], ['jazz', 'Jazz'], ['classical', 'Clássica'],
