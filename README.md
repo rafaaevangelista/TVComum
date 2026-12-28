@@ -25,7 +25,7 @@ TV ao vivo e rádios abertas, na TV Samsung, com o controle remoto. Projeto irm�
 
 Só na versão Tizen, a aba TV tem a fileira **Clipes · MTV Rewind**: Anos 70, Anos 80, Anos 90, MTV Brasil, MTV UK, Rage (Austrália) e Shuffle All (todos os canais do site, inclusive 2000, 2010 e 2020). O app abre o [MTV Rewind](https://wantmymtv.org), um projeto de fã sem ligação com a MTV, que toca vídeos do YouTube.
 
-Os clipes passam sozinhos; Voltar sai do canal, e as outras teclas não fazem nada. A ordem é sorteada a cada abertura, menos o começo do MTV Brasil, do MTV UK e do Rage, que têm sempre a mesma abertura. O site conta visitas e vídeos tocados e carrega serviços do Google (Firebase e YouTube).
+O MTV UK toca só os clipes, até 150 sorteados por vez, sem as fitas de VJs nem os comerciais da época que o site intercala. Os clipes passam sozinhos; Voltar sai do canal, e as outras teclas não fazem nada. A ordem é sorteada a cada abertura, menos o começo do MTV Brasil e do Rage, que têm sempre a mesma abertura. O site conta visitas e vídeos tocados e carrega serviços do Google (Firebase e YouTube).
 
 ## Closed caption
 
