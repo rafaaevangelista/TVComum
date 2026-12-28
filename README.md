@@ -7,7 +7,7 @@ TV ao vivo e rádios abertas, na TV Samsung, com o controle remoto. Projeto irm�
 - **Filtros combinados**: em qualquer lista completa, duas fileiras de botões filtram ao mesmo tempo por categoria e por país (ou por gênero e país, no rádio). Por exemplo, Categorias > Comédia e depois Brasil, ou Países > Brasil e depois Comédia. Cada botão mostra quantos canais sobram com aquela combinação.
 - **Listas sempre atuais**: o app baixa as listas por conta própria, guarda uma cópia na TV e a renova a cada 12 horas. Não é preciso atualizar o app quando os canais mudam.
 - **Closed caption**: o app lê o closed caption (CEA-608/708) e as legendas que vêm dentro da transmissão, com o [hls.js](https://github.com/video-dev/hls.js).
-- **Na própria TV**: favoritos, recentes e canais fora do ar ficam guardados no aparelho. Não há conta, servidor nem rastreamento.
+- **Na própria TV**: favoritos, recentes e canais fora do ar ficam guardados no aparelho. Não há conta nem servidor próprio, e o app não rastreia ninguém. A exceção são os clipes, que abrem um site de terceiros (ver [Clipes](#clipes)).
 
 ## Controle remoto
 
@@ -20,6 +20,12 @@ TV ao vivo e rádios abertas, na TV Samsung, com o controle remoto. Projeto irm�
 | TV | OK | controles: anterior, pausar, próximo, favoritar, legendas, sair |
 | TV | amarelo | legendas |
 | Rádio | CH+ / CH− ou ▲ ▼ | próxima / anterior |
+
+## Clipes
+
+Só na versão Tizen, a aba TV tem a fileira **Clipes · MTV Rewind**: Anos 70, Anos 80, Anos 90, MTV Brasil e Shuffle All (todos os canais do site, inclusive 2000, 2010 e 2020). O app abre o [MTV Rewind](https://wantmymtv.org), um projeto de fã sem ligação com a MTV, que toca vídeos do YouTube.
+
+Os clipes passam sozinhos; Voltar sai do canal, e as outras teclas não fazem nada. A ordem é sorteada a cada abertura, menos o começo do MTV Brasil, que é sempre a abertura da emissora e o primeiro clipe. O site conta visitas e vídeos tocados e carrega serviços do Google (Firebase e YouTube).
 
 ## Closed caption
 

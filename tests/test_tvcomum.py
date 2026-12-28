@@ -147,5 +147,21 @@ with sync_playwright() as pw:
     # cache: recarrega a página e confere que não baixa as listas de novo
     before = counts['m3u']; pg.reload(); pg.wait_for_timeout(2500); print('m3u fetches on reload:', counts['m3u'] - before)
     check('ao recarregar, as listas vêm do cache', counts['m3u'] - before == 0, counts['m3u'] - before)
+    # clipes: o site do MTV Rewind é simulado; a página pega o foco para si, como um site poderia
+    pg.route('https://wantmymtv.org/**', lambda r, q: r.fulfill(status=200, headers={'Content-Type': 'text/html'},
+             body='<body><input autofocus><script>setTimeout(()=>document.querySelector("input").focus(),200)</script>'))
+    def clip(k):
+        pg.click(f'[data-key="mtv:{k}"]'); pg.wait_for_timeout(1500)
+        return pg.evaluate("(document.querySelector('.mtv iframe')||{}).src || ''")
+    labels = pg.evaluate("[...document.querySelectorAll('[data-key^=\"mtv:\"]')].map(b=>b.textContent)")
+    check('fileira de clipes', labels == ['Anos 70', 'Anos 80', 'Anos 90', 'MTV Brasil', 'Shuffle All'], labels)
+    for k in ['70s', '80s', '90s', 'mtvbrasil', 'all']:
+        src = clip(k)
+        check(f'clipes {k} abre o canal certo', src == f'https://wantmymtv.org/player.html?tv=1&channel={k}', src)
+        key('ArrowUp'); key('Enter'); key('g')
+        check(f'clipes {k}: outras teclas não fazem nada', pg.evaluate("!!document.querySelector('.mtv')"))
+        if k == '90s': shot('12_clipes')
+        key('Escape'); pg.wait_for_timeout(300)
+        check(f'clipes {k}: Voltar fecha e devolve o foco', pg.evaluate("!document.querySelector('.mtv')") and (focused() or '').startswith('mtv:' + k), focused())
     br.close()
 finish(errs)
