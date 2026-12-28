@@ -101,6 +101,8 @@ with sync_playwright() as pw:
     print('shelves:', pg.evaluate("[...document.querySelectorAll('.shelf:not([hidden]) .shelf-title')].map(h=>h.textContent)"))
     sh = pg.evaluate("[...document.querySelectorAll('.shelf:not([hidden]) .shelf-title')].map(h=>h.textContent)")
     check('fileiras da TV, com Brasil e Notícias EUA', '🇧🇷 Brasil' in sh and 'Notícias EUA' in sh, sh)
+    key('ArrowDown'); shot('01b_clipes')
+    check('abaixo do Brasil vêm os clipes', (focused() or '').startswith('mtv:'), focused())
     key('ArrowDown'); key('ArrowRight', 3); shot('02_nav')
     key('Enter'); pg.wait_for_timeout(2500); shot('03_tv_player')
     print('player:', pg.evaluate("document.querySelector('.live-name').textContent"), '|', pg.evaluate("document.querySelector('.live-meta').textContent"), '| src:', pg.evaluate("(document.querySelector('video')||{}).currentSrc"))
@@ -147,5 +149,23 @@ with sync_playwright() as pw:
     # cache: recarrega a página e confere que não baixa as listas de novo
     before = counts['m3u']; pg.reload(); pg.wait_for_timeout(2500); print('m3u fetches on reload:', counts['m3u'] - before)
     check('ao recarregar, as listas vêm do cache', counts['m3u'] - before == 0, counts['m3u'] - before)
+    # clipes: o site do MTV Rewind é simulado; a página pega o foco para si, como um site poderia
+    pg.route('https://wantmymtv.org/**', lambda r, q: r.fulfill(status=200, headers={'Content-Type': 'text/html'},
+             body='<body><input autofocus><script>setTimeout(()=>document.querySelector("input").focus(),200)</script>'))
+    def clip(k):
+        pg.click(f'[data-key="mtv:{k}"]'); pg.wait_for_timeout(1500)
+        return pg.evaluate("(document.querySelector('.mtv iframe')||{}).src || ''")
+    labels = pg.evaluate("[...document.querySelectorAll('[data-key^=\"mtv:\"]')].map(b=>b.textContent)")
+    check('fileira de clipes', labels == ['Anos 70', 'Anos 80', 'Anos 90', 'MTV Brasil', 'Shuffle All'], labels)
+    for k in ['70s', '80s', '90s', 'mtvbrasil', 'all']:
+        src = clip(k)
+        check(f'clipes {k} abre o canal certo', src == f'https://wantmymtv.org/player.html?tv=1&channel={k}', src)
+        box = pg.evaluate("(()=>{const f=document.querySelector('.mtv iframe'), r=f.getBoundingClientRect(); return [f.clientWidth, f.clientHeight, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]})()")
+        check(f'clipes {k}: janela de 896x504 ampliada até a tela toda', box == [896, 504, 0, 0, 1920, 1080], box)
+        key('ArrowUp'); key('Enter'); key('g')
+        check(f'clipes {k}: outras teclas não fazem nada', pg.evaluate("!!document.querySelector('.mtv')"))
+        if k == '90s': shot('12_clipes')
+        key('Escape'); pg.wait_for_timeout(300)
+        check(f'clipes {k}: Voltar fecha e devolve o foco', pg.evaluate("!document.querySelector('.mtv')") and (focused() or '').startswith('mtv:' + k), focused())
     br.close()
 finish(errs)

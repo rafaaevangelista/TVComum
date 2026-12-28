@@ -9,7 +9,7 @@
 
   // ================================================================ configuração
 
-  const VERSION = '1.4';
+  const VERSION = '1.5.1';
   const IPTV = 'https://iptv-org.github.io/iptv/';
   const IPTV_API = 'https://iptv-org.github.io/api/';
   const RB_BOOT = 'https://all.api.radio-browser.info/json/servers';
@@ -39,6 +39,11 @@
     { title: 'Esportes', path: 'categories/sports.m3u' },
     { title: 'Infantil', path: 'categories/kids.m3u' },
     { title: 'Cultura', path: 'categories/culture.m3u' },
+  ];
+  // Clipes do MTV Rewind (projeto de fã, vídeos do YouTube): o app só abre o site, já no canal
+  const MTV = 'https://wantmymtv.org/player.html?tv=1&channel=';
+  const MTV_CHANNELS = [
+    ['70s', 'Anos 70'], ['80s', 'Anos 80'], ['90s', 'Anos 90'], ['mtvbrasil', 'MTV Brasil'], ['all', 'Shuffle All'],
   ];
   const RADIO_GENRES = [
     ['mpb', 'MPB'], ['samba', 'Samba'], ['bossa nova', 'Bossa nova'], ['jazz', 'Jazz'], ['classical', 'Clássica'],
@@ -619,6 +624,45 @@
     return { el: row, render: render };
   }
 
+  // ================================================================ clipes (MTV Rewind)
+
+  // O site roda num iframe e passa sozinho de um clipe para o outro. Ele não recebe o controle:
+  // o foco fica no app, e Voltar fecha o canal.
+  function MtvScreen(channel) {
+    const root = el('div', 'screen player mtv');
+    const frame = el('iframe');
+    frame.setAttribute('allow', 'autoplay; encrypted-media');
+    frame.setAttribute('tabindex', '-1');
+    root.appendChild(frame);
+    let guard = null;
+    // se a página tomar o foco, as teclas deixam de chegar ao app
+    function keepFocus() { if (document.activeElement === frame) { frame.blur(); window.focus(); } }
+    const screen = { el: root };
+    screen.onShow = (first) => {
+      if (!first) return;
+      frame.src = MTV + channel;
+      guard = setInterval(keepFocus, 500);
+      screensaver(false);
+      toast('Voltar sai do canal');
+    };
+    screen.onHide = () => { clearInterval(guard); frame.src = 'about:blank'; screensaver(true); };
+    screen.onKey = (e) => {
+      const k = e.keyCode;
+      return !(k === K.BACK || k === K.ESC || k === K.BKSP);   // as outras teclas não fazem nada aqui
+    };
+    screen.initialFocus = () => null;
+    return screen;
+  }
+
+  function MtvRow() {
+    const row = el('section', 'row shelf');
+    row.appendChild(el('h2', 'shelf-title', 'Clipes · MTV Rewind'));
+    const box = el('div', 'explore');
+    MTV_CHANNELS.forEach((c) => box.appendChild(button(c[1], () => App.push(MtvScreen(c[0])), 'play', 'mtv:' + c[0])));
+    row.appendChild(box);
+    return row;
+  }
+
   // ================================================================ tela inicial
 
   function HomeScreen() {
@@ -715,6 +759,8 @@
       }
       sc.appendChild(explore);
       shelves.forEach((s, i) => { sc.appendChild(s.el); setTimeout(() => s.render(), i < 3 ? 0 : 120 * i); });
+      // os clipes vêm logo abaixo da fileira do país (a terceira)
+      if (mode === 'tv') sc.insertBefore(MtvRow(), shelves[2].el.nextSibling);
     }
 
     function refreshAll() {
