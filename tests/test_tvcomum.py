@@ -156,8 +156,8 @@ with sync_playwright() as pw:
         pg.click(f'[data-key="mtv:{k}"]'); pg.wait_for_timeout(1500)
         return pg.evaluate("(document.querySelector('.mtv iframe')||{}).src || ''")
     labels = pg.evaluate("[...document.querySelectorAll('[data-key^=\"mtv:\"]')].map(b=>b.textContent)")
-    check('fileira de clipes', labels == ['Anos 70', 'Anos 80', 'Anos 90', 'MTV Brasil', 'Shuffle All'], labels)
-    for k in ['70s', '80s', '90s', 'mtvbrasil', 'all']:
+    check('fileira de clipes', labels == ['Anos 70', 'Anos 80', 'Anos 90', 'MTV Brasil', 'MTV UK', 'Rage (Austrália)', 'Shuffle All'], labels)
+    for k in ['70s', '80s', '90s', 'mtvbrasil', 'mtvuk', 'rage', 'all']:
         src = clip(k)
         check(f'clipes {k} abre o canal certo', src == f'https://wantmymtv.org/player.html?tv=1&channel={k}', src)
         box = pg.evaluate("(()=>{const f=document.querySelector('.mtv iframe'), r=f.getBoundingClientRect(); return [f.clientWidth, f.clientHeight, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]})()")
