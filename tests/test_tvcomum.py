@@ -101,6 +101,8 @@ with sync_playwright() as pw:
     print('shelves:', pg.evaluate("[...document.querySelectorAll('.shelf:not([hidden]) .shelf-title')].map(h=>h.textContent)"))
     sh = pg.evaluate("[...document.querySelectorAll('.shelf:not([hidden]) .shelf-title')].map(h=>h.textContent)")
     check('fileiras da TV, com Brasil e Notícias EUA', '🇧🇷 Brasil' in sh and 'Notícias EUA' in sh, sh)
+    key('ArrowDown'); shot('01b_clipes')
+    check('abaixo do Brasil vêm os clipes', (focused() or '').startswith('mtv:'), focused())
     key('ArrowDown'); key('ArrowRight', 3); shot('02_nav')
     key('Enter'); pg.wait_for_timeout(2500); shot('03_tv_player')
     print('player:', pg.evaluate("document.querySelector('.live-name').textContent"), '|', pg.evaluate("document.querySelector('.live-meta').textContent"), '| src:', pg.evaluate("(document.querySelector('video')||{}).currentSrc"))

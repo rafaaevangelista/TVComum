@@ -758,8 +758,9 @@
         });
       }
       sc.appendChild(explore);
-      if (mode === 'tv') sc.appendChild(MtvRow());
       shelves.forEach((s, i) => { sc.appendChild(s.el); setTimeout(() => s.render(), i < 3 ? 0 : 120 * i); });
+      // os clipes vêm logo abaixo da fileira do país (a terceira)
+      if (mode === 'tv') sc.insertBefore(MtvRow(), shelves[2].el.nextSibling);
     }
 
     function refreshAll() {
