@@ -9,7 +9,7 @@
 
   // ================================================================ configuração
 
-  const VERSION = '1.5';
+  const VERSION = '1.5.1';
   const IPTV = 'https://iptv-org.github.io/iptv/';
   const IPTV_API = 'https://iptv-org.github.io/api/';
   const RB_BOOT = 'https://all.api.radio-browser.info/json/servers';

@@ -160,6 +160,8 @@ with sync_playwright() as pw:
     for k in ['70s', '80s', '90s', 'mtvbrasil', 'all']:
         src = clip(k)
         check(f'clipes {k} abre o canal certo', src == f'https://wantmymtv.org/player.html?tv=1&channel={k}', src)
+        box = pg.evaluate("(()=>{const f=document.querySelector('.mtv iframe'), r=f.getBoundingClientRect(); return [f.clientWidth, f.clientHeight, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]})()")
+        check(f'clipes {k}: janela de 896x504 ampliada até a tela toda', box == [896, 504, 0, 0, 1920, 1080], box)
         key('ArrowUp'); key('Enter'); key('g')
         check(f'clipes {k}: outras teclas não fazem nada', pg.evaluate("!!document.querySelector('.mtv')"))
         if k == '90s': shot('12_clipes')
