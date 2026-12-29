@@ -154,7 +154,7 @@ with sync_playwright() as pw:
              body='<body><input autofocus><script>setTimeout(()=>document.querySelector("input").focus(),200)</script>'))
     ids = [f'vid{i:08d}' for i in range(600)]
     pg.route('https://wantmymtv.org/public/mtv-playlists.json', lambda r, q: r.fulfill(status=200,
-             headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}, body=json.dumps({'mtvuk': ids})))
+             headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}, body=json.dumps({'mtvbrasil': ids, 'mtvuk': ids, 'rage': ids})))
     def clip(k):
         pg.click(f'[data-key="mtv:{k}"]'); pg.wait_for_timeout(1500)
         return pg.evaluate("(document.querySelector('.mtv iframe')||{}).src || ''")
@@ -163,9 +163,10 @@ with sync_playwright() as pw:
     for k in ['70s', '80s', '90s', 'mtvbrasil', 'mtvuk', 'rage', 'all']:
         src = clip(k)
         base = f'https://wantmymtv.org/player.html?tv=1&channel={k}'
-        if k == 'mtvuk':
+        cortes = {'mtvbrasil': 203, 'mtvuk': 237, 'rage': 179}
+        if k in cortes:
             mix = urllib.parse.parse_qs(urllib.parse.urlparse(src).query).get('mix', [''])[0].split(',')
-            check('MTV UK pede só clipes, sorteados, até 150', src.startswith(base + '&n=MTV%20UK&mix=') and len(set(mix)) == 150 and set(mix) <= set(ids[237:]), src[:200])
+            check(f'{k} pede só clipes, sorteados, até 150', src.startswith(base + '&n=') and '&mix=' in src and len(set(mix)) == 150 and set(mix) <= set(ids[cortes[k]:]), src[:200])
         else:
             check(f'clipes {k} abre o canal certo', src == base, src)
         box = pg.evaluate("(()=>{const f=document.querySelector('.mtv iframe'), r=f.getBoundingClientRect(); return [f.clientWidth, f.clientHeight, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]})()")

@@ -9,7 +9,7 @@
 
   // ================================================================ configuração
 
-  const VERSION = '1.6.2';
+  const VERSION = '1.6.3';
   const IPTV = 'https://iptv-org.github.io/iptv/';
   const IPTV_API = 'https://iptv-org.github.io/api/';
   const RB_BOOT = 'https://all.api.radio-browser.info/json/servers';
@@ -48,7 +48,11 @@
   ];
   // Canais que o site intercala com fitas de VJs e comerciais. Para tocar só os clipes, o app baixa a
   // lista do site, pula o começo dela (aberturas e seleção especial) e pede os demais como um "mix".
-  const MTV_CLIPS_ONLY = { mtvuk: { skip: 3 + 234, name: 'MTV UK' } };
+  const MTV_CLIPS_ONLY = {
+    mtvbrasil: { skip: 2 + 201, name: 'MTV Brasil' },
+    mtvuk: { skip: 3 + 234, name: 'MTV UK' },
+    rage: { skip: 2 + 177, name: 'Rage' },
+  };
   const MTV_LISTS = 'https://wantmymtv.org/public/mtv-playlists.json';
   const MTV_MIX_MAX = 150;               // limite de vídeos num mix do site
   const RADIO_GENRES = [
