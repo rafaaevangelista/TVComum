@@ -9,7 +9,7 @@
 
   // ================================================================ configuração
 
-  const VERSION = '1.6.1';
+  const VERSION = '1.6.3';
   const IPTV = 'https://iptv-org.github.io/iptv/';
   const IPTV_API = 'https://iptv-org.github.io/api/';
   const RB_BOOT = 'https://all.api.radio-browser.info/json/servers';
@@ -46,6 +46,15 @@
     ['70s', 'Anos 70'], ['80s', 'Anos 80'], ['90s', 'Anos 90'], ['mtvbrasil', 'MTV Brasil'],
     ['mtvuk', 'MTV UK'], ['rage', 'Rage (Austrália)'], ['all', 'Shuffle All'],
   ];
+  // Canais que o site intercala com fitas de VJs e comerciais. Para tocar só os clipes, o app baixa a
+  // lista do site, pula o começo dela (aberturas e seleção especial) e pede os demais como um "mix".
+  const MTV_CLIPS_ONLY = {
+    mtvbrasil: { skip: 2 + 201, name: 'MTV Brasil' },
+    mtvuk: { skip: 3 + 234, name: 'MTV UK' },
+    rage: { skip: 2 + 177, name: 'Rage' },
+  };
+  const MTV_LISTS = 'https://wantmymtv.org/public/mtv-playlists.json';
+  const MTV_MIX_MAX = 150;               // limite de vídeos num mix do site
   const RADIO_GENRES = [
     ['mpb', 'MPB'], ['samba', 'Samba'], ['bossa nova', 'Bossa nova'], ['jazz', 'Jazz'], ['classical', 'Clássica'],
     ['rock', 'Rock'], ['news', 'Notícias'], ['talk', 'Entrevistas e debates'], ['electronic', 'Eletrônica'],
@@ -641,12 +650,23 @@
     const screen = { el: root };
     screen.onShow = (first) => {
       if (!first) return;
-      frame.src = MTV + channel;
+      open();
       guard = setInterval(keepFocus, 500);
       screensaver(false);
       toast('Voltar sai do canal');
     };
     screen.onHide = () => { clearInterval(guard); frame.src = 'about:blank'; screensaver(true); };
+    async function open() {
+      const only = MTV_CLIPS_ONLY[channel];
+      let url = MTV + channel;
+      if (only) {
+        try {
+          const clips = JSON.parse(await fetchText(MTV_LISTS, 15000))[channel].slice(only.skip);
+          if (clips.length) url += '&n=' + encodeURIComponent(only.name) + '&mix=' + shuffle(clips).slice(0, MTV_MIX_MAX).join(',');
+        } catch (e) { /* sem a lista, abre o canal como o site o monta */ }
+      }
+      if (!screen.destroyed) frame.src = url;   // Voltar pode ter fechado enquanto a lista baixava
+    }
     screen.onKey = (e) => {
       const k = e.keyCode;
       return !(k === K.BACK || k === K.ESC || k === K.BKSP);   // as outras teclas não fazem nada aqui
